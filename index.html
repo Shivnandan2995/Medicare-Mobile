@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MediCare Mobile – Smart Hospital</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#64748b;--pri:#0f766e;--bd:#e2e8f0;--red:#dc2626;--amb:#d97706;--grn:#16a34a;--sh:0 1px 3px rgba(0,0,0,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e8eef8;--mut:#94a3b8;--pri:#2dd4bf;--bd:#243049;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e8eef8;--mut:#94a3b8;--pri:#2dd4bf;--bd:#243049;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;padding-bottom:84px}
+header{padding:18px 16px 8px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{padding:8px 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--mut);font-size:12px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.row{display:flex;justify-content:space-between;font-size:13px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.main{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:600}
+:root[data-theme="dark"] button.main{color:#06201d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.main{color:#06201d}}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.Red{background:var(--red)}.Amber{background:var(--amb)}.Green{background:var(--grn)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);gap:8px}
+.item:last-child{border:0}
+.item small{color:var(--mut);display:block}
+.x{background:none;border:1px solid var(--bd);color:var(--mut);border-radius:8px;padding:6px 9px;font-size:12px}
+.res{display:none;border-left:4px solid var(--pri)}
+.res ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--pri);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+.empty{color:var(--mut);font-size:13px;padding:6px 0}
+</style>
+</head>
+<body>
+<header><h1>🏥 MediCare Mobile</h1><p>Smart Hospital Management · Mobile Technology Project</p></header>
+<main>
+<section class="tab on" id="t-home">
+ <div class="grid">
+  <div class="stat"><b id="sAdm">0</b><span>Admitted</span></div>
+  <div class="stat"><b id="sApp">0</b><span>Appointments</span></div>
+  <div class="stat"><b id="sBed">0</b><span>Free beds</span></div>
+  <div class="stat"><b id="sRed">0</b><span>Critical (Red)</span></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h2>Ward occupancy</h2><div id="wards"></div></div>
+ <div class="card"><h2>Priority summary</h2><div id="prio"></div></div>
+</section>
+
+<section class="tab" id="t-adm">
+ <div class="card"><h2>Patient triage &amp; admission</h2>
+  <label>Name</label><input id="n" placeholder="Patient name">
+  <div class="two"><div><label>Age</label><input id="a" type="number" inputmode="numeric" value="45"></div>
+  <div><label>Heart rate (bpm)</label><input id="hr" type="number" inputmode="numeric" value="78"></div></div>
+  <div class="two"><div><label>Systolic BP</label><input id="bp" type="number" inputmode="numeric" value="125"></div>
+  <div><label>Glucose (mg/dL)</label><input id="gl" type="number" inputmode="numeric" value="100"></div></div>
+  <div class="two"><div><label>BMI</label><input id="bmi" type="number" inputmode="decimal" value="25"></div>
+  <div><label>Prior admissions</label><input id="pa" type="number" inputmode="numeric" value="0"></div></div>
+  <label>Smoker</label><select id="sm"><option>No</option><option>Yes</option></select>
+  <button class="main" id="go">Check priority</button>
+ </div>
+ <div class="card res" id="res"><h2>Triage result</h2><div id="rt"></div><ul id="rl"></ul>
+  <button class="main" id="adm">Admit to suggested ward</button></div>
+</section>
+
+<section class="tab" id="t-pat"><div class="card"><h2>Admitted patients</h2><div id="plist"></div></div></section>
+
+<section class="tab" id="t-apt">
+ <div class="card"><h2>Book appointment</h2>
+  <label>Patient</label><input id="ap" placeholder="Patient name">
+  <label>Doctor</label><select id="ad"><option>Dr. Rao (Cardiology)</option><option>Dr. Smith (General)</option><option>Dr. Chen (Endocrinology)</option><option>Dr. Patel (Emergency)</option></select>
+  <label>Date &amp; time</label><input id="at" type="datetime-local">
+  <button class="main" id="book">Book</button></div>
+ <div class="card"><h2>Upcoming</h2><div id="alist"></div></div>
+</section>
+</main>
+<nav>
+ <button class="on" data-t="home"><span>📊</span>Home</button>
+ <button data-t="adm"><span>🩺</span>Triage</button>
+ <button data-t="pat"><span>🛏️</span>Patients</button>
+ <button data-t="apt"><span>📅</span>Appointments</button>
+</nav>
+<script>
+var WARDS={"ICU":6,"Emergency":8,"General Ward":20};
+var pts=[{n:"Ravi Kumar",a:67,p:"Red",w:"ICU"},{n:"Anita Sharma",a:52,p:"Amber",w:"Emergency"},{n:"Sam Lee",a:29,p:"Green",w:"General Ward"}];
+var apps=[];var pending=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+try{var s=JSON.parse(localStorage.getItem("mc_state")||"null");if(s){pts=s.pts;apps=s.apps}}catch(e){}
+function save(){try{localStorage.setItem("mc_state",JSON.stringify({pts:pts,apps:apps}))}catch(e){}}
+
+function triage(v){
+ var pts_=0,why=[],red=false;
+ function f(t,lvl){why.push(t);if(lvl==2){red=true;pts_+=3}else pts_+=1}
+ if(v.bp>=180||v.bp<90)f("Systolic BP "+v.bp+" is critical",2);else if(v.bp>=140)f("Systolic BP "+v.bp+" is high",1);
+ if(v.gl>=300||v.gl<54)f("Glucose "+v.gl+" mg/dL is critical",2);else if(v.gl>=180||v.gl<70)f("Glucose "+v.gl+" mg/dL is out of range",1);
+ if(v.hr>=130||v.hr<45)f("Heart rate "+v.hr+" bpm is critical",2);else if(v.hr>100||v.hr<55)f("Heart rate "+v.hr+" bpm is abnormal",1);
+ if(v.bmi>=35)f("BMI "+v.bmi+" (obesity class II+)",1);
+ if(v.a>=65)f("Age 65 or above",1);
+ if(v.pa>=3)f(v.pa+" prior admissions",1);
+ if(v.sm=="Yes")f("Current smoker",1);
+ var p=red||pts_>=4?"Red":pts_>=2?"Amber":"Green";
+ var w=p=="Red"?"ICU":p=="Amber"?"Emergency":"General Ward";
+ if(!why.length)why.push("All vitals within normal range");
+ return{p:p,w:w,why:why,score:pts_}
+}
+function occ(w){return pts.filter(function(x){return x.w==w}).length}
+
+function render(){
+ var free=0,h="";
+ for(var w in WARDS){var o=occ(w),c=WARDS[w];free+=c-o;
+  h+='<div class="row"><span>'+w+'</span><span>'+o+' / '+c+'</span></div><div class="bar"><i style="width:'+Math.round(o/c*100)+'%"></i></div>'}
+ $("wards").innerHTML=h;
+ $("sAdm").textContent=pts.length;$("sApp").textContent=apps.length;$("sBed").textContent=free;
+ var cnt={Red:0,Amber:0,Green:0};pts.forEach(function(x){cnt[x.p]++});
+ $("sRed").textContent=cnt.Red;
+ $("prio").innerHTML=["Red","Amber","Green"].map(function(k){return '<div class="item"><span class="pill '+k+'">'+k+'</span><b>'+cnt[k]+' patient(s)</b></div>'}).join("");
+ $("plist").innerHTML=pts.length?pts.map(function(x,i){return '<div class="item"><div><b>'+esc(x.n)+'</b><small>Age '+x.a+' · '+x.w+'</small></div><div><span class="pill '+x.p+'">'+x.p+'</span> <button class="x" data-d="'+i+'">Discharge</button></div></div>'}).join(""):'<div class="empty">No admitted patients.</div>';
+ $("alist").innerHTML=apps.length?apps.map(function(x,i){return '<div class="item"><div><b>'+esc(x.p)+'</b><small>'+esc(x.d)+' · '+esc(x.t.replace("T"," "))+'</small></div><button class="x" data-c="'+i+'">Cancel</button></div>'}).join(""):'<div class="empty">No upcoming appointments.</div>';
+}
+
+$("go").onclick=function(){
+ var v={n:$("n").value.trim(),a:+$("a").value,hr:+$("hr").value,bp:+$("bp").value,gl:+$("gl").value,bmi:+$("bmi").value,pa:+$("pa").value,sm:$("sm").value};
+ if(!v.n){alert&&0;$("n").focus();$("n").placeholder="Enter a name first";return}
+ var r=triage(v);pending={n:v.n,a:v.a,p:r.p,w:r.w};
+ $("rt").innerHTML='<span class="pill '+r.p+'">'+r.p+' priority</span> &nbsp;Suggested: <b>'+r.w+'</b>';
+ $("rl").innerHTML=r.why.map(function(x){return"<li>"+esc(x)+"</li>"}).join("");
+ $("res").style.display="block";$("res").scrollIntoView({behavior:"smooth"});
+};
+$("adm").onclick=function(){
+ if(!pending)return;
+ if(occ(pending.w)>=WARDS[pending.w]){$("rt").innerHTML+='<br><b style="color:var(--red)">'+pending.w+' is full.</b>';return}
+ pts.push(pending);pending=null;save();render();$("res").style.display="none";$("n").value="";show("pat");
+};
+$("book").onclick=function(){
+ var p=$("ap").value.trim(),t=$("at").value;
+ if(!p||!t){return}
+ apps.push({p:p,d:$("ad").value,t:t});apps.sort(function(a,b){return a.t<b.t?-1:1});
+ $("ap").value="";save();render();
+};
+document.addEventListener("click",function(e){
+ var d=e.target.getAttribute("data-d"),c=e.target.getAttribute("data-c");
+ if(d!==null){pts.splice(+d,1);save();render()}
+ if(c!==null){apps.splice(+c,1);save();render()}
+});
+function show(t){
+ document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x.id=="t-"+t)});
+ document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-t")==t)});
+ window.scrollTo(0,0)
+}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-t"))}});
+render();
+</script>
+</body>
+</html>
